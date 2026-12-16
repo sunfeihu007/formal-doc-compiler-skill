@@ -1,7 +1,7 @@
 {
   "name": "formal-doc-compiler-skill",
-  "version": "0.6.0",
-  "description": "Compile and revise formal documents from mixed sources. Includes bid traceability, Chinese client editions, versioned covers, native heading-based Word tables of contents, and DOCX/PDF navigation checks.",
+  "version": "0.7.0",
+  "description": "Compile and revise grounded formal documents. Reproduce the Chinese review-proposal layout, with versioned covers, readable figures and tables, native Word TOCs and verified PDF navigation.",
   "author": {
     "name": "superone"
   },

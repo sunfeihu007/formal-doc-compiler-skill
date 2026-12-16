@@ -114,7 +114,7 @@ This is a checkpoint, not a clarification round — it does not count against th
 
 If the deliverable is .docx, .xlsx, .pptx, or .pdf — read the format documentation now (in Claude clients, the corresponding format skill, e.g. `anthropic-skills:docx`).
 
-For Chinese formal documents read `${BUNDLE_ROOT}/skills/cn-formal-style/SKILL.md`. For any formal Word layout, inspect the example's actual pages, styles and fields, not just extracted text. Default complete Chinese editions to 封面（版本、年月）→ 有据可查的修改历史（如有）→ 独立自动目录 → 正文 → 独立封底. Apply the requested exceptions. For this Chinese profile, use 1.5 spacing, left-aligned native headings and real multilevel numbering.
+For Chinese formal documents read `${BUNDLE_ROOT}/skills/cn-formal-style/SKILL.md`. Inspect the example's actual styles, fields and pages. **Mandatory bid and blind-review templates override both built-in profiles**; use the supplied template directly, and preflight the formatted submission. For complete Chinese proposals with free layout, use the bundled `proposal` profile: 封面（版本、年月）→ 独立自动目录与修订记录 → 正文 → 独立封底. Body text uses 1.5 spacing; headings are native, left-aligned and numbered. Use `classic` only when retaining the previous edition's appearance or when explicitly requested.
 
 ### Step 7 — Draft
 
@@ -123,7 +123,7 @@ For an existing file, edit the requested version on a copy. Preserve unaffected 
 For new long documents, generate via script — but keep content and code separate:
 
 1. **Content** goes into one JSON data file per chapter (or one file total for medium docs) in the scratchpad: an array of typed blocks, e.g. `{"type": "h1" | "h2" | "p" | "req" | "table", ...}`. JSON has no problem with full-width Chinese quotes — this eliminates the string-escaping bugs that come from embedding Chinese text in JS string literals.
-2. **The renderer** maps typed blocks to format helpers. For new Chinese DOCX, prefer the executable example at `${BUNDLE_ROOT}/skills/cn-formal-style/references/full-script-example.md` (one JSON object with metadata and a blocks array). Use existing JS renderers or the customer's template when needed. Use a native spreadsheet tool for .xlsx.
+2. **The renderer** maps typed blocks to format helpers. For new Chinese DOCX, call the bundled renderer and check the full approved example at `${BUNDLE_ROOT}/skills/cn-formal-style/references/full-script-example.md` (one JSON object with metadata and a blocks array). Use existing JS renderers or the customer's template when needed. Use a native spreadsheet tool for .xlsx.
 3. Run the script. Iterate on errors in the sandbox. Content fixes edit the JSON; layout fixes edit the script — never both at once.
 
 Keep editable data in the scratchpad so scoped revisions stay diffable.

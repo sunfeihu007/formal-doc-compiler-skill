@@ -1,17 +1,28 @@
-# 从正文标题生成 Word 成册版和 PDF 校样
+# 以内置样式生成 Word 成册版与 PDF 校样
 
-用于从零新作或已由本脚本维护且未另行手工修改的文档。不是任意 DOCX 的转换器。输入为 UTF-8 JSON，不写单独的目录，不在标题文字中提前写章节号。
+适用于新作文档或从同一 JSON 重新成稿。不是原有 Word 或招标模板的转换器。输入只保存正文内容和元数据，目录、页码、章节号和图表编号由渲染时计算。
 
-## 1. 准备
+## 1. 先复现完整送审样稿
 
-使用 Python 3.10+，在现有项目环境中安装 `python-docx` 和 `pypdf`（建议 1.2 / 6 或兼容版本）。LibreOffice 的 `soffice` 或 `libreoffice` 必须在 PATH，另需中文字体。安装困难时可用 Word 编辑和更新整个目录，遵循同一验收要求；不可退化为静态目录。
+安装 Python 3.10+、`python-docx`、`pypdf`、LibreOffice 和中文字体。默认使用 Noto Sans CJK SC、Noto Serif CJK SC，生成 PDF 时检查字体没有被替换。用其他字体时设 `sans` 与 `serif`，例如可用的苹方与宋体；不同引擎、字体或打印环境可能改变分页。
 
-## 2. 输入示例
+在仓库或技能包根目录运行：
 
-以下为虚构的排版用例，保存为 `content.json`：
+```bash
+python3 skills/cn-formal-style/scripts/formal_doc.py \
+  skills/cn-formal-style/assets/proposal-sample/content.json \
+  out/企业智能客服系统建设方案_V1.0.docx
+```
+
+[完整样稿输入](../assets/proposal-sample/content.json)是虚构的企业智能客服方案，包含两幅原创示意图、六章内容、三级目录、四级正文标题、跨章续页、范围表、里程碑表、验收矩阵。验证环境下产出 10 页、21 个目录链接；实际新稿不要硬凑 10 页。
+
+## 2. 新稿最小输入
+
+复制完整样稿到工作区后替换内容，或从以下最小结构开始。此处展示 `classic` 的显式选择；实际套用新版送审样式时删除该键或设为 `proposal`：
 
 ```json
 {
+  "profile": "classic",
   "title": "服务台工单系统",
   "kind": "操作手册",
   "version": "V1.0",
@@ -44,29 +55,29 @@
 }
 ```
 
-- 输入 `title` 为正式名，`kind` 为文种。版本必须与文件名末尾及历史末条一致。可选 `issuer` 只填确认的署名。`history` 可省略，列依次为版本号、修改日期、编写、评审、批准、修改内容。超过三条会另起修订页。较长记录需目检分页。
-- `blocks` 以 `h1` 开始，`h1`–`h4` 不跳级。标题可设 `"new_page":true`。正文按需分段，禁止填入固定目录条目。默认目录深度 `"depth":3`（1–4），未选中的深层标题仍保留导航大纲。仅在不需要独立封底时设 `"back":false`。
-- 条款：`{"type":"req","num":"一","text":"保留编号。"}`。表格宽度按 `widths` 的相对权重分配。配图：`{"type":"figure","file":"figures/flow.png","caption":"图 1　工单流转"}`，只用 JSON 同目录及其子目录内已获准、已脱敏的 PNG/JPEG；先制作真正的架构图、流程图或获取真实截图，本脚本不臆造图片。
-- 可用 `sans`、`serif` 指定中文标题/目录和正文字体。默认微软雅黑、宋体；macOS 可选 PingFang SC、Songti SC，Linux 可选 Noto Sans CJK SC、Noto Serif CJK SC。按最终阅读环境核对排版。
+| 字段或类型 | 含义 |
+|---|---|
+| `title`、`kind`、`version`、`month` | 项目正式名、文种、版本、年月；封面不写日期的“日”。`version` 与输出名后缀及最后一条修订一致。 |
+| `label`、`subtitle`、`cover_note` | 可选的封面类别、短副题和用途说明；不要穿插原始资料或生成过程。正式文档不要照搬示例的“样稿”字样。 |
+| `short_title`、`issuer` | 可选的短页眉和已确认署名。长题名用短页眉避免折行。 |
+| `history` | 可省略。依次是版本号、修改日期、编写、评审、批准、修改内容。未知签核用空字符串。 |
+| `profile`、`back`、`depth` | `proposal`（默认）或 `classic`。按需关闭默认独立封底，设 `"back":false`；目录深度默认 3，可选 1–4。 |
+| `h1`–`h4`、`p`、`lead` | 用 `text` 提供文案，不手输章节编号、不跳级，正文从 h1 开始。要自然断页优先让正文流动；章起或续页需要时可在标题设 `new_page`，另可用 `kicker` 放不入目录的续页标。 |
+| `table` | 提供 `headers`、`rows`、可选相对列宽 `widths` 和 `caption`。用列组织可比较的内容，而不是把架构图画成表。 |
+| `figure` | 提供相对于输入 JSON 目录的 `file`（PNG/JPEG）、`caption`、建议提供 `alt` 说明主路径。默认新样式会给图题编号、对齐版心。 |
+| `quote`、`note`、`req` | 引例填 `label` 与 `lines`，重点提示填 `label` 与 `text`。条款用 `num` 与 `text`（如 `"num":"一"`），不进目录。 |
 
-## 3. 运行
+新版 `caption` 只写标题文字，不带“图 1”或“表 1”；渲染器用真实 SEQ 域编号。`classic` 保留旧标题文字、表格和封面观感，已有字面图号可保留，默认不会强制迁移。明确复刻旧版也可在命令末尾加 `--profile classic`，优先于 JSON。
 
-在仓库根目录（或将脚本路径改为安装位置）：
-
-```bash
-python3 skills/cn-formal-style/scripts/formal_doc.py content.json out/操作手册_V1.0.docx
-```
-
-脚本在隔离的临时目录渲染，按 PDF **标题大纲**测得落点并填入 Word TOC 域缓存，反复重新分页至稳定（最多五次）。逐条比对 Word 书签、PAGEREF、标题和页码，核对 PDF 目录可见文本、内部链接目标页及纵坐标，校验通过后才写入新路径。已有同名 DOCX 或 PDF 会停止，不会覆盖。
-
-## 4. 修改与复核
-
-修改 JSON 的正文标题再生成新版本，或在 Word 副本中修改正文并选“更新整个目录”，不要编辑目录行。使用示例时，首次打开应显示三级目录，两个“查询记录”分别指向各自段落，“核对结果”是四级标题，不应进入默认目录。导出 PDF 后再查跳转。脚本仅验其自有版式，不能替代视觉检查、合规检查或目标客户端试开。
-
-## 5. 只读核对已有 Word 目录
+## 3. 生成、更新、验真
 
 ```bash
-python3 skills/cn-formal-style/scripts/navigation.py 已修改的副本.docx
+python3 skills/cn-formal-style/scripts/formal_doc.py content.json out/交付方案_V1.0.docx
+python3 skills/cn-formal-style/scripts/navigation.py out/交付方案_V1.0.docx
 ```
 
-适用于单个原生目录域、标准 Heading 和 TOC 样式、内部超链接、PAGEREF 及阿拉伯页码，也识别 Word 内容控件包装的目录和数字样式 ID。校验标题顺序、层级、文字、书签及链接是否成对，不写回文件。自定义样式、多个目录、罗马页码或不同域结构需按模板另验；报错时不要擅自重写原件。此命令不能证明实际排版页码或 PDF 落点正确，仍须导出后核对。
+渲染器输出可编辑 DOCX 与同名 PDF；不覆盖旧版。按最终 PDF 标题落点填入原生 TOC 的可见缓存，重新排版至稳定，再检查条目标题、编号、页码与段落坐标。长目录可自然分页；封面、目录页标题、修订记录、图题、封底均不混入条目。
+
+修订已手工编辑的 Word 时，直接改副本里的真实标题、更新整个目录并重导 PDF。只读检查工具适用于一个标准原生 TOC 域、标准 Heading/TOC 样式及阿拉伯页码；它单独运行时不验证真实打印页码。不要拿空白字段、静态列表或打印成图的 PDF 当成可点击目录。实际版式依然需要逐页目检。
+
+**有强制模板时，直接在模板副本中制作。** 尤其暗标，不套本示例的封面、色值、页眉、目录或封底；逐项按招标文件检查并通过指定客户端预览。两个内置档都不代替招标模板。

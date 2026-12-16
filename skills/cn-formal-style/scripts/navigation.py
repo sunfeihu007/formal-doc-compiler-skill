@@ -5,6 +5,7 @@ import re
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.shared import RGBColor
 from docx.text.paragraph import Paragraph
 
 
@@ -71,7 +72,7 @@ def toc_instruction(depth):
     return rf'TOC \o "1-{depth}" \h \z \u'
 
 
-def add_toc(doc, title, items, depth):
+def add_toc(doc, title, items, depth, *, leader_color=None):
     """One live TOC field. Its visible cache links labels *and* PAGEREFs to the headings."""
     previous = title._p
     page_runs = []
@@ -91,7 +92,11 @@ def add_toc(doc, title, items, depth):
         # Build real runs through python-docx, then nest them inside the hyperlink.
         start = len(row._p)
         row.add_run(h.label)
-        row.add_run().add_tab()
+        leader = row.add_run()
+        if leader_color:
+            leader.bold = False
+            leader.font.color.rgb = RGBColor.from_string(leader_color)
+        leader.add_tab()
         page_runs.append(field(row, rf"PAGEREF {h.anchor} \h", "1"))
         for run in list(row._p)[start:]:
             link.append(run)

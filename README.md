@@ -14,7 +14,7 @@
 - **L1–L4 文件分级**：不把上下文浪费在低信号文件上
 - **合规扫描器**：按项目词表扫描违禁词（第三方品牌、竞品、具体模型名、硬性指标、日期等），大小写/全半角不敏感，支持正则
 - **双向需求追溯（应标专用）**：覆盖校验（招标条款逐条有响应，输出未覆盖条款表）+ 超承诺校验（方案承诺逐条有依据，输出无依据承诺表，并核查范围排除等保护性条款未被误删）+ 逐条响应表引用完整性（每轮修改后复查）；多源冲突时强制指定权威依据文件；页数目标验证（soffice→pdfinfo，目录填充后实测）
-- **中文成册版式**：[封面、修订表、目录、正文、封底](skills/cn-formal-style/SKILL.md)。封面写版本和年月，正文标题左对齐，多级自动编号，默认 1.5 倍行距。
+- **中文正式送审版**：[可复现的成册设计](skills/cn-formal-style/SKILL.md)。新稿默认低饱和蓝灰、细横线、分级标题、正文 1.5 倍行距与独立封面封底；保留 `classic` 旧版选项。有强制投标模板时以招标文件为准。
 - **可更新、可跳转的目录**：按正文标题默认抽取三级，可选第四级。生成真正的 Word 目录域，预先填入可点条目和实测页码；验证 Word 书签与 PDF 链接是否指向同一个标题段落，不把首次刷新留给收件人。
 - **协作修订**：[按读者和版本处理](skills/formal-doc-compiler-skill/references/collaboration.md)，分清底稿、事实依据和版式样张；保留旧版，复核正式名称、范围与配套文件。
 - **Few-shot 归档库**：交付过的好文档存档为结构参考，越用越懂你的行文习惯
@@ -137,13 +137,15 @@ Agent 会自己判断运行在哪个客户端里、读对应的 `adapters/<clien
 
 ### 新作中文 Word：可运行样例
 
-复制[样例 JSON](skills/cn-formal-style/references/full-script-example.md) 为 `content.json`，从仓库根目录运行：
+从仓库根目录运行，直接复现[十页虚构样稿](skills/cn-formal-style/assets/proposal-sample/content.json)：
 
 ```bash
-python3 skills/cn-formal-style/scripts/formal_doc.py content.json out/操作手册_V1.0.docx
+python3 skills/cn-formal-style/scripts/formal_doc.py \
+  skills/cn-formal-style/assets/proposal-sample/content.json \
+  out/企业智能客服系统建设方案_V1.0.docx
 ```
 
-需要 Python、python-docx、pypdf、可用中文字体和 `soffice`。脚本从同一稿生成 DOCX 与同名 PDF 校样，不覆盖已有文件。**不把客户的旧文档交给新作脚本重建**：指定底稿时用副本续改、刷新整个目录并验跳转。可以用 `python3 skills/cn-formal-style/scripts/navigation.py 已有文档.docx` 只读核对原生目录的结构和书签，实际页码另验。完整工作流仍须检查依据、内容、视觉和交付范围。
+需要 Python、python-docx、pypdf、Noto CJK 中文字体和 `soffice`。实际文稿用自己的 JSON；详见[字段与模板优先规则](skills/cn-formal-style/references/full-script-example.md)。运行参数加 `--profile classic` 可保留原排版。脚本从同一稿生成 DOCX 与同名 PDF 校样，不覆盖已有文件。**不把客户的旧文档交给新作脚本重建**：指定底稿时用副本续改、刷新整个目录并验跳转。可以用 `python3 skills/cn-formal-style/scripts/navigation.py 已有文档.docx` 只读核对原生目录的结构和书签，实际页码另验。完整工作流仍须检查依据、内容、视觉和交付范围。
 
 ### 合规词表
 

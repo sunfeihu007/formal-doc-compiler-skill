@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-16
+
+- Make the restrained A4 review-proposal layout reproducible and the default for new Chinese editions: clean versioned covers, compact clickable TOC, 1.5-spaced body, thin rules and coordinated figures/tables.
+- Add separate lead, quote, note and continuation styles; natively number figure/table captions; add running title/version/folio with no furniture on covers. Include synthetic source and figures for the 10-page, 21-link example.
+- Retain the original style as `--profile classic`. Neither built-in profile substitutes for a mandatory tender or blind-bid template.
+- Verify the same approved page layout against the bundled example, retain navigation regression coverage, and ship the updated installable plugin.
+
 ## 0.6.0 — 2026-12-16
 
 - Add version-aware handoffs, role-specific writing and coordinated client editions. Keep the base file intact and separate layout examples from evidence.

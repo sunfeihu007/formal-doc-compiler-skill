@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Marketplace for the formal-doc-compiler-skill bundle. Add this repo as a marketplace, then install the plugin from it.",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "formal-doc-compiler-skill",
       "source": "./",
-      "description": "Compile and revise grounded proposals, statements of work, manuals and bids, with versioned covers and verified Word/PDF navigation."
+      "description": "Produce Chinese review-ready proposals, statements of work and bids, with reusable layouts and verified Word/PDF navigation."
     }
   ]
 }
