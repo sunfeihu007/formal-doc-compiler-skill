@@ -1,7 +1,7 @@
 {
   "name": "formal-doc-compiler-skill",
-  "version": "0.5.0",
-  "description": "Turn a folder of mixed source materials (.docx, .pdf, .pptx, .xlsx, .md) into a polished formal document — tender requirements, proposals, white papers, research briefs, project summaries. Nine-step workflow with file triage, parsing, synthesis, drafting, compliance scanning, and visual sampling.",
+  "version": "0.6.0",
+  "description": "Compile and revise formal documents from mixed sources. Includes bid traceability, Chinese client editions, versioned covers, native heading-based Word tables of contents, and DOCX/PDF navigation checks.",
   "author": {
     "name": "superone"
   },

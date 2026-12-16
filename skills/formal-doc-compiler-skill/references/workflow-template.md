@@ -5,16 +5,16 @@ Copy-pasteable task list for clients that have a task-list / progress mechanism 
 ## The standard tasks
 
 ```
-1. 锚定角色 / 受众 / 语气
-2. 锁定范围与详略（结构化提问一轮）
+1. 锚定角色 / 受众 / 语气 / 指定底稿与版号
+2. 锁定范围、详略、正式名称和样张（仅缺关键信息时提问）
 3. 文件分级（L1/L2/L3/L4）
 4. 解析源材料
 5. 综合事实 + 设计大纲
-6. 大纲确认（用户过目，秒级改向的检查点）
-7. 加载输出格式参考（docx / xlsx / pptx）
-8. 撰写正文（内容 JSON + 渲染脚本分离）
-9. 三层校验（合规 / 格式 / 视觉）
-10. 交付
+5.5 大纲确认（已定稿结构或定向续改可跳过）
+6. 核对格式样张、封皮、修订记录、标题、目录与封底
+7. 撰写正文或在副本续改；按真实标题生成目录并刷新
+8. 三层校验（合规 / 格式含目录与段落跳转 / 渲染后逐页检查）
+9. 按版本交付，旧文件不覆盖
 ```
 
 ## When to add tasks
@@ -29,7 +29,7 @@ Copy-pasteable task list for clients that have a task-list / progress mechanism 
 
 - **<3 source files** — collapse 文件分级 + 解析 into a single "读取并理解材料" task
 - **Single-page summary** — collapse 设计大纲 + 大纲确认 + 撰写 into "撰写"
-- **Internal-only, low-formality** — skip the compliance sub-check inside 三层校验
+- **Scoped edits** — reuse confirmed scope and structure, but recheck affected references and links
 
 ## Naming convention
 

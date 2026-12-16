@@ -1,186 +1,39 @@
 ---
 name: cn-formal-style
-description: "Apply Chinese formal-document typography to a generated .docx. Use whenever the deliverable is a Chinese-language official document — government reports, tender/RFP technical requirements, board memos, project plans, research briefs, white papers, regulatory submissions — and the output must look professionally typeset (黑体 headings, 宋体 body, 2-character first-line indent, 1.5 line spacing, A4 page, 1-inch margins, header/footer, 一/二/三 clause numbering). Provides ready-to-paste docx-js helper functions and parameter constants. Pairs with the format skill for docx (anthropic-skills:docx) — read both."
+description: "Create or revise Chinese Word deliverables (技术方案、SOW、白皮书、产品手册、应标文件). Apply reference typography, versioned covers, left-aligned native headings and an automatically extracted, clickable TOC. Use for 封皮/封底、三级目录、标题编号、页码、段落跳转 and DOCX/PDF layout QA."
 ---
 
-# Chinese formal-document typography
+# 中文正式文档：排版与导航
 
-## When this fires
+先分清**明确要求、强制模板、格式范例、通用默认值**。最新明确要求和强制模板优先；二者矛盾且影响送审时先核实。格式范例只借版式，不继承客户、数据、签核、商标、批注或隐藏信息。修改已有版本时，在副本上保留原结构、图表与域；不要用纯文本重建。
 
-The deliverable is a Chinese formal long-form document (government report, tender / RFP, board memo, project plan, research brief, white paper, regulatory submission) and you want it to read as professional, idiomatic output rather than "an AI wrote this in default Word style."
+## 客户成册版默认值
 
-This is a typography reference, not a content reference. It does not influence what you write — only how it renders.
+用于完整方案、白皮书、手册、工作范围说明书等。单页、节选、只改措辞、限定模板、纯表格不强加空白页或装订页。指定“约五页”先辨认是合计还是正文；未说明时预算按合计，不能为排版牺牲明确要讲的内容。
 
-## Why these specific choices
+| 部位 | 做法 |
+|---|---|
+| 页面 | A4 纵向；上、下 2.54 cm，左、右 3.175 cm。正文、标题、目录、表格默认 1.5 倍行距（`w:line="360" w:lineRule="auto"`）。用段前后距或分页控制，不用空段垫高。 |
+| 封皮 | 独立首页，项目或产品正式名、文种分两行居中，建议 26 磅加粗；下方居中排版本号（V1.0）与 **YYYY年M月**，建议 22 磅。只列获准署名；封面不写日、不挂页眉页码，不给题名套正文标题。 |
+| 修改历史 | 有依据或模板要求时，在封面下部放六列：版本号、修改日期、编写、评审、批准、修改内容。记录可精确到日，未确认的签核留空；记录长则另起修订页，重复表头。文件名、封面、末条记录、封底与交付说明的版本一致。 |
+| 目录 | 紧随封面或修订页，独立起页，自然续页。**“目录”二字单独设样式**，左对齐，常规字重 18 磅，黑体、微软雅黑或苹方。条目另设 TOC 1–3，一级 12 磅突出，二三级 11 磅，逐级缩进约两字；用右对齐制表位、点引导符和真实页码。 |
+| 正文标题 | 正文另起页。除文档总题名外，各级标题**左对齐**、无首行缩进、与下段同页。原生 Heading 1–4 分别 22/16/14/12 磅、加粗，绑定同一个多级列表，显示 1、1.1、1.1.1、1.1.1.1。章节号只出一次；条款的（一）（二）和步骤号另算，不进目录。 |
+| 正文与图表 | 正文 12 磅，两端对齐，首行缩进两字符。表格 10.5–11 磅、无首行缩进，列宽不越版心，表头跨页重复。图文紧邻、图和题注不拆页；截图按比例等比缩放，缩小后看不清则拆图。 |
+| 页眉页脚 | 只用获准的短标题；页脚用 PAGE 域。默认封面计入物理页但不显示，目录页起显示，封底隐藏。若模板要求正文重新起算，分节断开继承并核对目录显示页码和 PDF 物理落点，不能硬加固定偏移量。 |
+| 封底 | 成册版默认最后独立一页，与封皮呼应，简排题名、文种、版本、年月及已确认署名。断开页眉页脚，不编号、不进目录。不要编造联系方式、二维码、保密级别或审批人；不要拿空白页充当封底。指定无封底或必须以签章/验收页结束时服从原要求。 |
 
-The conventions here match what is actually used in Chinese government, banking, and large-enterprise documents:
+中文字体必须实际可显示。标题、目录标题及条目优先微软雅黑、黑体或苹方；正文沿用模板，未指定可用宋体。无上述字体可用思源黑体/宋体或 Noto CJK SC。设置样式及必要的直接格式，显式写入 `ascii/hAnsi/eastAsia`，清除冲突的主题字体；检查刷新目录前后是否回退、乱码或出现方框。
 
-- **黑体** (sans-serif, bold-feeling) for headings — by tradition, headings are 黑体
-- **宋体** (serif) for body — readable at 12pt, standard for official text
-- **2-character first-line indent** — every body paragraph indents 2 Chinese characters, equivalent to 480 DXA. Unindented paragraphs read as "list items" or "callouts," not body.
-- **1.5 line spacing** (`line: 360`) — gives the document breathing room without being airy
-- **A4 portrait, 1-inch margins** — the de facto standard for printed Chinese documents
-- **(一)(二)(三) clause numbering** — the conventional way to enumerate requirements / clauses in a formal document. NOT 1. 2. 3., which reads as informal.
+## 目录只有一个来源：正文标题
 
-## Parameter constants
+1. 先完成正文语义结构。一级是章，二级是主题，三级是独立业务场景、操作或技术问题，必要时细到四级。不跳级，不把正文加粗句、图题、封皮、修订表、“目录”、页眉或封底当章节。白皮书和方案优先组织到三级；材料确实只有两级时不凑数。
+2. 原生 TOC 域默认 `TOC \o "1-3" \h \z \u`；明确要求四级才改为 `1-4`。保证大纲级别与标题样式一致。**不接受**手输目录、复制提纲、手打点线和页码、图片目录或仅有 PDF 侧栏书签。
+3. 每条链接以对应**标题段落**的唯一书签为目标，标题和页码均可跳转；同名标题、同页多节也要分开。目录结果连同 PAGEREF 缓存一起保存，首次打开可见、可用，且仍能更新整个目录。不要只写空域、只设 updateFields 或要求收件人首次按 F9。
+4. 增删、改名、移动标题或改动图表、字体、分页后，重新更新**整个目录**，重新排版，直至条目和页码稳定。用支持保留内部链接的导出方式生成 PDF，不能打印成图片。目录与 PDF 必须来自同一版正文。
 
-Copy verbatim into your docx-js generation script:
+## 执行与验收
 
-```javascript
-// Fonts
-const FONT_HEI  = "黑体";       // headings
-const FONT_SONG = "宋体";       // body
-const FONT_FANG = "仿宋";       // optional, for cover / quotes
-
-// Sizes (docx-js uses half-points: 24 = 12pt)
-const SIZE_H1     = 36;   // 18pt — chapter title
-const SIZE_H2     = 30;   // 15pt — section
-const SIZE_H3     = 26;   // 13pt — subsection
-const SIZE_H4     = 24;   // 12pt — sub-subsection
-const SIZE_BODY   = 24;   // 12pt — body text
-const SIZE_TABLE  = 22;   // 11pt — table cells
-const SIZE_FOOTER = 18;   //  9pt — header / footer
-
-// Page (A4, 1-inch margins)
-const PAGE_WIDTH  = 11906;  // A4 width in DXA
-const PAGE_HEIGHT = 16838;
-const MARGIN      = 1440;   // 1 inch
-
-// Paragraph
-const FIRST_LINE_INDENT = 480;  // 2 Chinese characters
-const LINE_SPACING_BODY = 360;  // 1.5x
-const LINE_SPACING_H1   = 400;
-```
-
-## Helper functions
-
-```javascript
-const {
-  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-  Header, Footer, AlignmentType, LevelFormat, BorderStyle, WidthType,
-  ShadingType, HeadingLevel, PageNumber, PageBreak
-} = require('docx');
-
-// Body paragraph with 2-char first-line indent
-function p(text) {
-  return new Paragraph({
-    spacing: { before: 60, after: 60, line: LINE_SPACING_BODY },
-    indent: { firstLine: FIRST_LINE_INDENT },
-    alignment: AlignmentType.JUSTIFIED,
-    children: [new TextRun({ text, font: FONT_SONG, size: SIZE_BODY })],
-  });
-}
-
-// Body paragraph without indent (use sparingly)
-function pNoIndent(text) {
-  return new Paragraph({
-    spacing: { before: 60, after: 60, line: LINE_SPACING_BODY },
-    alignment: AlignmentType.JUSTIFIED,
-    children: [new TextRun({ text, font: FONT_SONG, size: SIZE_BODY })],
-  });
-}
-
-// Heading 1 — chapter title, centered
-function h1(text) {
-  return new Paragraph({
-    heading: HeadingLevel.HEADING_1,
-    spacing: { before: 360, after: 240, line: LINE_SPACING_H1 },
-    alignment: AlignmentType.CENTER,
-    children: [new TextRun({ text, font: FONT_HEI, size: SIZE_H1, bold: true })],
-  });
-}
-
-// Heading 2 — section
-function h2(text) {
-  return new Paragraph({
-    heading: HeadingLevel.HEADING_2,
-    spacing: { before: 280, after: 160, line: 380 },
-    children: [new TextRun({ text, font: FONT_HEI, size: SIZE_H2, bold: true })],
-  });
-}
-
-// Heading 3 — subsection
-function h3(text) {
-  return new Paragraph({
-    heading: HeadingLevel.HEADING_3,
-    spacing: { before: 200, after: 120, line: 360 },
-    children: [new TextRun({ text, font: FONT_HEI, size: SIZE_H3, bold: true })],
-  });
-}
-
-// Numbered requirement clause: （一）...  （二）...
-function req(num, text) {
-  return new Paragraph({
-    spacing: { before: 60, after: 60, line: LINE_SPACING_BODY },
-    indent: { left: 480, hanging: 480 },
-    alignment: AlignmentType.JUSTIFIED,
-    children: [
-      new TextRun({ text: `（${num}）`, font: FONT_SONG, size: SIZE_BODY }),
-      new TextRun({ text, font: FONT_SONG, size: SIZE_BODY }),
-    ],
-  });
-}
-
-// Cover-page big title
-function coverTitle(text, size = 56) {
-  return new Paragraph({
-    spacing: { before: 240, after: 240 },
-    alignment: AlignmentType.CENTER,
-    children: [new TextRun({ text, font: FONT_HEI, size, bold: true })],
-  });
-}
-```
-
-## Tables
-
-```javascript
-const tBorder  = { style: BorderStyle.SINGLE, size: 4, color: "808080" };
-const tBorders = {
-  top: tBorder, bottom: tBorder, left: tBorder, right: tBorder,
-  insideHorizontal: tBorder, insideVertical: tBorder
-};
-
-function tableCell(text, opts = {}) {
-  const { width = 4680, header = false } = opts;
-  return new TableCell({
-    width: { size: width, type: WidthType.DXA },
-    margins: { top: 80, bottom: 80, left: 120, right: 120 },
-    shading: header ? { fill: "D9E2F3", type: ShadingType.CLEAR } : undefined,
-    children: [new Paragraph({
-      alignment: AlignmentType.LEFT,
-      children: [new TextRun({
-        text, font: FONT_SONG, size: SIZE_TABLE, bold: header
-      })],
-    })],
-  });
-}
-
-function table(headers, rows, widths) {
-  const totalWidth = widths.reduce((a, b) => a + b, 0);
-  return new Table({
-    width: { size: totalWidth, type: WidthType.DXA },
-    columnWidths: widths,
-    borders: tBorders,
-    rows: [
-      new TableRow({
-        tableHeader: true,
-        children: headers.map((h, i) => tableCell(h, { width: widths[i], header: true })),
-      }),
-      ...rows.map(row => new TableRow({
-        children: row.map((c, i) => tableCell(c, { width: widths[i] })),
-      })),
-    ],
-  });
-}
-```
-
-## Pre-flight checks before running the script
-
-- **Content lives in JSON, not in the script.** Per Step 7 of the compile workflow, put all document text in a JSON data file the script reads at runtime. JSON round-trips full-width Chinese quotes "" without any escaping issues — the whole class of quote-collapse bugs disappears. Only if you inherited a legacy script with embedded content do you need the repair recipe in `references/quote-fix-script.md`.
-- **Smart numbers.** Never hard-code arabic 1. 2. 3. for requirement clauses. Use the `req("一", ...)` helper.
-- **Empty paragraphs.** Don't insert empty `Paragraph({ children: [new TextRun("")] })` for spacing. Adjust `spacing` on the next paragraph instead.
-
-## Detailed references
-
-- `references/full-script-example.md` — complete generation script template
-- `references/quote-fix-script.md` — repair recipe for legacy scripts with content embedded in JS string literals
+- **新作文档**：优先按 [完整输入及命令](references/full-script-example.md) 运行 [formal_doc.py](scripts/formal_doc.py)。它输出 Word 和排版校样，按实际标题生成原生编号及目录；[navigation.py](scripts/navigation.py) 核对书签、PAGEREF、PDF 大纲和链接坐标。按委托选择实际交付格式。
+- **已有 Word / 专有模板**：直接编辑副本，保留复杂分节、修订记录、原图、编号与交叉引用。用 Word 的“更新整个目录”或等效排版引擎刷新并保存，重新打开复查。对原生 Word 目录，运行 `python3 scripts/navigation.py 文件.docx`（在本技能目录），只读核对标题、目录和书签，另验实际页码。不能用新作脚本改写原件。既有 JS 生成流程可复用 [docx-js 正文函数](references/docx-js.md)，仅修复旧脚本的中文引号时见 [旧脚本修复](references/quote-fix-script.md)。
+- **逐条核对**：正文入选标题数 = 目录条数；级别、顺序、编号、题名、页码都一致，链接能命中正确段落。除全量结构核验，实际抽查首条、末条、三级、同名、同页不同段以及跨页后的条目。Word 的跟随链接操作可能需要 Ctrl/⌘ + 单击。PDF 正文中的目录必须能点；仅有侧栏大纲不合格。
+- **目检**：逐页看缩略图，放大封皮、修改历史、每页目录、正文首尾、密集图表、改动处和封底。检查孤题、空白页、跨页表、裁切、残留旧名和错误域。最后再数总页数。如无法完成排版或导航验证，说明具体未验项，只能标为待核样稿，不得声称可直接交付。

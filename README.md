@@ -1,8 +1,8 @@
 # formal-doc-compiler-skill · 方案撰写技能
 
-把一个装满杂乱源材料的文件夹，编译成一份可交付的正式文档。
+从多份材料编写正式文档，也可以从指定版本接手修订，按样张排版，另存可交付的 Word 和配套文件。
 
-适用的工作场景：你手头有 10–30 个类型、重要性各不相同的文件——会议纪要、技术说明、客户需求、规划草稿、录音转写——需要产出**一份**以这些材料为依据的权威长文档。典型交付物：招标/RFP 技术需求书、方案书、白皮书、研究简报、项目总结、董事会备忘录。
+适用的工作场景：你手头有 10–30 个类型、重要性各不相同的文件——会议纪要、技术说明、客户需求、规划草稿、录音转写——需要整理一份完整方案，或协作修改同一产品的白皮书、手册和功能清单。典型交付物：招标/RFP 技术需求书、方案书、白皮书、研究简报、项目总结、董事会备忘录。
 
 跨客户端可用：Claude Code（CLI）、Claude Cowork（桌面版）、OpenAI Codex CLI、Trae（字节 AI IDE）、Google Antigravity、任何支持导入 Claude 格式 `.plugin` 文件的第三方客户端，以及任何有文件访问能力的通用 LLM Agent。
 
@@ -13,8 +13,10 @@
 - **9 步编译工作流**：锁定范围（含可选篇幅目标）→ 文件分级 → 解析 → 综合 → 大纲（含用户确认检查点）→ 撰写 → 分层校验（合规/格式/视觉，应标类加需求追溯共四层）→ 交付
 - **L1–L4 文件分级**：不把上下文浪费在低信号文件上
 - **合规扫描器**：按项目词表扫描违禁词（第三方品牌、竞品、具体模型名、硬性指标、日期等），大小写/全半角不敏感，支持正则
-- **双向需求追溯（应标专用）**：覆盖校验（招标条款逐条有响应，输出未覆盖条款表）+ 超承诺校验（方案承诺逐条有依据，输出无依据承诺表，并核查范围排除等保护性条款未被误删）+ 逐条响应表引用完整性（每轮修改后复查）；多源冲突时强制指定权威依据文件；页数目标验证（soffice→pdfinfo，含 docx-js 目录域在 LibreOffice 下渲染为空的占页预留）
-- **中文公文排版**：黑体标题、宋体正文、首行缩进两字符、（一）（二）（三）条款编号，docx-js 参数与辅助函数直接可用
+- **双向需求追溯（应标专用）**：覆盖校验（招标条款逐条有响应，输出未覆盖条款表）+ 超承诺校验（方案承诺逐条有依据，输出无依据承诺表，并核查范围排除等保护性条款未被误删）+ 逐条响应表引用完整性（每轮修改后复查）；多源冲突时强制指定权威依据文件；页数目标验证（soffice→pdfinfo，目录填充后实测）
+- **中文成册版式**：[封面、修订表、目录、正文、封底](skills/cn-formal-style/SKILL.md)。封面写版本和年月，正文标题左对齐，多级自动编号，默认 1.5 倍行距。
+- **可更新、可跳转的目录**：按正文标题默认抽取三级，可选第四级。生成真正的 Word 目录域，预先填入可点条目和实测页码；验证 Word 书签与 PDF 链接是否指向同一个标题段落，不把首次刷新留给收件人。
+- **协作修订**：[按读者和版本处理](skills/formal-doc-compiler-skill/references/collaboration.md)，分清底稿、事实依据和版式样张；保留旧版，复核正式名称、范围与配套文件。
 - **Few-shot 归档库**：交付过的好文档存档为结构参考，越用越懂你的行文习惯
 - **内容与代码分离**：正文放 JSON 数据文件，生成脚本只负责渲染——全角引号转义 bug 从根上消失
 
@@ -127,11 +129,21 @@ Agent 会自己判断运行在哪个客户端里、读对应的 `adapters/<clien
    ↳ 大纲每章一行给你过目："第七章并进第六章" —— 秒改
 6. 载入格式 —— docx 格式参考 + 中文公文排版参数
 7. 撰写    —— 章节内容写成 JSON 数据文件 + 一个渲染脚本，运行生成
-8. 校验    —— 合规：59 个词条 0 命中；格式：schema 通过；视觉：目录页+表格页渲染抽查
+8. 校验    —— 合规与格式检查，核对目录页码和段落跳转，逐页看缩略图并放大重点页
 9. 交付    —— 成品移入工作目录，汇报：36 页，2.1 万字
 ```
 
 交付后可 `/archive` 把这份文档存进 few-shot 库，供下次同类任务参考。
+
+### 新作中文 Word：可运行样例
+
+复制[样例 JSON](skills/cn-formal-style/references/full-script-example.md) 为 `content.json`，从仓库根目录运行：
+
+```bash
+python3 skills/cn-formal-style/scripts/formal_doc.py content.json out/操作手册_V1.0.docx
+```
+
+需要 Python、python-docx、pypdf、可用中文字体和 `soffice`。脚本从同一稿生成 DOCX 与同名 PDF 校样，不覆盖已有文件。**不把客户的旧文档交给新作脚本重建**：指定底稿时用副本续改、刷新整个目录并验跳转。可以用 `python3 skills/cn-formal-style/scripts/navigation.py 已有文档.docx` 只读核对原生目录的结构和书签，实际页码另验。完整工作流仍须检查依据、内容、视觉和交付范围。
 
 ### 合规词表
 
@@ -161,7 +173,7 @@ categories:
 | `skills/file-triage/` | L1–L4 文件分级规则 |
 | `skills/compliance-check/` | 违禁词扫描流程（黑名单方向） |
 | `skills/requirement-traceability/` | 应标文档双向需求追溯（覆盖 + 超承诺 + 响应表引用） |
-| `skills/cn-formal-style/` | 中文公文排版参数与 docx-js 辅助函数 |
+| `skills/cn-formal-style/` | 成册版式、Word 生成器、目录与 PDF 定位检查、docx-js 正文辅助函数 |
 | `commands/compile.md` · `commands/archive.md` | `/compile`、`/archive` 入口 |
 | `skills/*/references/` | 各技能按需加载的深度参考 |
 | `scripts/scan.py` | 合规扫描器（含测试：`python3 -m pytest tests/`） |
@@ -175,9 +187,9 @@ categories:
 
 ## 环境要求
 
-- **Python 3.10+**：`pyyaml python-docx python-pptx openpyxl`，以及 `pdftotext`（Poppler）
-- **Node.js 18+**：`npm install docx`（按项目、生成 .docx 时装）
-- **LibreOffice**：PDF 转换 / 视觉校验用
+- **Python 3.10+**：`pyyaml python-docx python-pptx openpyxl pypdf`，以及 `pdftotext`（Poppler）
+- **Node.js 18+**：`npm install docx`（仅沿用 docx-js 项目时需要）
+- **LibreOffice**：新作样例的分页和 PDF 校验；须安装可用中文字体，见[完整样例](skills/cn-formal-style/references/full-script-example.md)
 
 安装脚本会自动装 Python 依赖：先试 `pip --user`，系统 Python 受管则建 venv（`~/.formal-doc-compiler-skill/venv`），**不会**使用 `--break-system-packages`。
 
@@ -187,10 +199,10 @@ categories:
 
 - 改内容：直接编辑 `skills/*/SKILL.md` / `commands/*.md`——只有这一份
 - 重新打包插件：`bash build.sh`
-- 扫描器测试：`python3 -m pytest tests/`
+- 回归测试：`python3 -m pytest tests/`（先安装 pytest；没有 LibreOffice 时集成测试会跳过，不代表已验证实际分页）
 - 新客户端适配：在 `adapters/` 加一份说明 + `install/` 加脚本 + 在 `install.sh` 的 `detect_clients()` 注册 + 更新本 README
 
-版本号只有一个：`VERSION`（当前 `0.4.0`），`build.sh` 自动同步进插件清单。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+版本号只有一个：`VERSION`，`build.sh` 自动同步进插件清单。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 

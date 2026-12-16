@@ -1,120 +1,72 @@
-# Full script example
+# 从正文标题生成 Word 成册版和 PDF 校样
 
-Minimal working .docx generator using every helper from SKILL.md, in the content/code-separated shape from Step 7 of the compile workflow: the render script below never changes per document — only the JSON data files do.
+用于从零新作或已由本脚本维护且未另行手工修改的文档。不是任意 DOCX 的转换器。输入为 UTF-8 JSON，不写单独的目录，不在标题文字中提前写章节号。
 
-## The content files
+## 1. 准备
 
-One JSON file per chapter (or one file total for medium documents), an array of typed blocks. JSON round-trips full-width Chinese quotes "" with no escaping issues.
+使用 Python 3.10+，在现有项目环境中安装 `python-docx` 和 `pypdf`（建议 1.2 / 6 或兼容版本）。LibreOffice 的 `soffice` 或 `libreoffice` 必须在 PATH，另需中文字体。安装困难时可用 Word 编辑和更新整个目录，遵循同一验收要求；不可退化为静态目录。
+
+## 2. 输入示例
+
+以下为虚构的排版用例，保存为 `content.json`：
 
 ```json
-// content/ch1.json
-[
-  { "type": "h1",  "text": "第一章  项目概述" },
-  { "type": "h2",  "text": "1.1  项目名称" },
-  { "type": "p",   "text": "本项目（以下简称“本项目”）。" },
-  { "type": "h2",  "text": "1.2  项目背景" },
-  { "type": "p",   "text": "..." },
-  { "type": "req", "num": "一", "text": "..." },
-  { "type": "req", "num": "二", "text": "..." },
-  { "type": "table",
-    "headers": ["指标", "说明"],
-    "rows": [["范围", "..."], ["depth", "..."]],
-    "widths": [3000, 6360] }
-]
-```
-
-## The render script
-
-```javascript
-// build.js — content-free; reads content/*.json in order
-const fs = require('fs');
-const {
-  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-  Header, Footer, AlignmentType, LevelFormat, BorderStyle, WidthType,
-  ShadingType, HeadingLevel, PageNumber, PageBreak
-} = require('docx');
-
-// === Constants (from SKILL.md) ===
-const FONT_HEI = "黑体";
-const FONT_SONG = "宋体";
-const SIZE_BODY = 24;
-const FIRST_LINE_INDENT = 480;
-const LINE_SPACING_BODY = 360;
-const PAGE_WIDTH = 11906;
-const PAGE_HEIGHT = 16838;
-const MARGIN = 1440;
-
-// === Helpers (from SKILL.md) ===
-function p(text) { /* see SKILL.md */ }
-function h1(text) { /* see SKILL.md */ }
-function h2(text) { /* see SKILL.md */ }
-function h3(text) { /* see SKILL.md */ }
-function req(num, text) { /* see SKILL.md */ }
-function coverTitle(text, size = 56) { /* see SKILL.md */ }
-function table(headers, rows, widths) { /* see SKILL.md */ }
-
-// === Block dispatch ===
-const RENDER = {
-  h1:    b => h1(b.text),
-  h2:    b => h2(b.text),
-  h3:    b => h3(b.text),
-  p:     b => p(b.text),
-  req:   b => req(b.num, b.text),
-  cover: b => coverTitle(b.text, b.size),
-  pagebreak: () => new Paragraph({ children: [new PageBreak()] }),
-  table: b => table(b.headers, b.rows, b.widths),
-};
-
-const children = [];
-for (const file of fs.readdirSync('content').sort()) {
-  if (!file.endsWith('.json')) continue;
-  for (const block of JSON.parse(fs.readFileSync(`content/${file}`, 'utf-8'))) {
-    const render = RENDER[block.type];
-    if (!render) throw new Error(`${file}: unknown block type '${block.type}'`);
-    children.push(render(block));
-  }
+{
+  "title": "服务台工单系统",
+  "kind": "操作手册",
+  "version": "V1.0",
+  "month": "2026年12月",
+  "history": [
+    [
+      "V1.0",
+      "2026-12-01",
+      "",
+      "",
+      "",
+      "首版：登记与查询。"
+    ]
+  ],
+  "blocks": [
+    {"type":"h1","text":"工单登记"},
+    {"type":"h2","text":"新建工单"},
+    {"type":"h3","text":"填写内容"},
+    {"type":"p","text":"在工单登记页选择业务类别，描述问题后提交。系统会自动记录提交时间。"},
+    {"type":"h4","text":"核对结果"},
+    {"type":"p","text":"页面出现工单号后，记下编号。"},
+    {"type":"h3","text":"查询记录"},
+    {"type":"p","text":"在列表中查找编号，打开对应工单。"},
+    {"type":"h1","text":"工单查询","new_page":true},
+    {"type":"h2","text":"查询记录"},
+    {"type":"p","text":"找不到工单时，先检查筛选条件。"},
+    {"type":"h3","text":"处理状态"},
+    {"type":"table","headers":["状态","用户下一步"],"rows":[["已登记","保留工单号，等待受理。"],["待补充","查看退回原因，补齐指定信息后再次提交。"]],"widths":[1,3]}
+  ]
 }
-
-// === Document ===
-const doc = new Document({
-  creator: "<author>",
-  title: "<title>",
-  styles: { /* see SKILL.md */ },
-  sections: [{
-    properties: {
-      page: {
-        size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
-        margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN }
-      }
-    },
-    headers: { /* see SKILL.md */ },
-    footers: { /* see SKILL.md */ },
-    children: children,
-  }]
-});
-
-Packer.toBuffer(doc).then(buffer => {
-  fs.writeFileSync('output.docx', buffer);
-  console.log('OK', buffer.length, 'bytes');
-});
 ```
 
-Fixing chapter 3's wording means editing `content/ch3.json` and re-running — the script and the other chapters don't change.
+- 输入 `title` 为正式名，`kind` 为文种。版本必须与文件名末尾及历史末条一致。可选 `issuer` 只填确认的署名。`history` 可省略，列依次为版本号、修改日期、编写、评审、批准、修改内容。超过三条会另起修订页。较长记录需目检分页。
+- `blocks` 以 `h1` 开始，`h1`–`h4` 不跳级。标题可设 `"new_page":true`。正文按需分段，禁止填入固定目录条目。默认目录深度 `"depth":3`（1–4），未选中的深层标题仍保留导航大纲。仅在不需要独立封底时设 `"back":false`。
+- 条款：`{"type":"req","num":"一","text":"保留编号。"}`。表格宽度按 `widths` 的相对权重分配。配图：`{"type":"figure","file":"figures/flow.png","caption":"图 1　工单流转"}`，只用 JSON 同目录及其子目录内已获准、已脱敏的 PNG/JPEG；先制作真正的架构图、流程图或获取真实截图，本脚本不臆造图片。
+- 可用 `sans`、`serif` 指定中文标题/目录和正文字体。默认微软雅黑、宋体；macOS 可选 PingFang SC、Songti SC，Linux 可选 Noto Sans CJK SC、Noto Serif CJK SC。按最终阅读环境核对排版。
 
-## Run
+## 3. 运行
+
+在仓库根目录（或将脚本路径改为安装位置）：
 
 ```bash
-cd <build-dir> && npm init -y >/dev/null && npm install docx
-node build.js
+python3 skills/cn-formal-style/scripts/formal_doc.py content.json out/操作手册_V1.0.docx
 ```
 
-## Sanity check the result
+脚本在隔离的临时目录渲染，按 PDF **标题大纲**测得落点并填入 Word TOC 域缓存，反复重新分页至稳定（最多五次）。逐条比对 Word 书签、PAGEREF、标题和页码，核对 PDF 目录可见文本、内部链接目标页及纵坐标，校验通过后才写入新路径。已有同名 DOCX 或 PDF 会停止，不会覆盖。
+
+## 4. 修改与复核
+
+修改 JSON 的正文标题再生成新版本，或在 Word 副本中修改正文并选“更新整个目录”，不要编辑目录行。使用示例时，首次打开应显示三级目录，两个“查询记录”分别指向各自段落，“核对结果”是四级标题，不应进入默认目录。导出 PDF 后再查跳转。脚本仅验其自有版式，不能替代视觉检查、合规检查或目标客户端试开。
+
+## 5. 只读核对已有 Word 目录
 
 ```bash
-# Layout check — converts to PDF, rasterizes the riskiest pages
-soffice --headless --convert-to pdf output.docx   # or LibreOffice via your format skill's converter
-pdftoppm -jpeg -r 100 -f 1 -l 1 output.pdf preview
-# Then view preview-1.jpg — also rasterize the TOC page and a dense-table page
+python3 skills/cn-formal-style/scripts/navigation.py 已修改的副本.docx
 ```
 
-If the rendered page has obvious typographic problems (font defaulted to Times New Roman, indent missing, page number missing) — re-read the SKILL.md constants and re-run.
+适用于单个原生目录域、标准 Heading 和 TOC 样式、内部超链接、PAGEREF 及阿拉伯页码，也识别 Word 内容控件包装的目录和数字样式 ID。校验标题顺序、层级、文字、书签及链接是否成对，不写回文件。自定义样式、多个目录、罗马页码或不同域结构需按模板另验；报错时不要擅自重写原件。此命令不能证明实际排版页码或 PDF 落点正确，仍须导出后核对。

@@ -35,7 +35,7 @@ Read $TARGET/skills/formal-doc-compiler-skill/SKILL.md and follow it step by ste
 
 If the user passed arguments, treat them as:
 - First arg: source folder path
-- Second arg: doc type (tender / proposal / whitepaper / brief / summary)
+- Second arg: doc type (tender / proposal / whitepaper / brief / summary / manual / sow / revision)
 
 Resolve \${BUNDLE_ROOT} to $TARGET/
 EOF

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-16
+
+- Add version-aware handoffs, role-specific writing and coordinated client editions. Keep the base file intact and separate layout examples from evidence.
+- Define cover, optional revision history, TOC, native numbered headings and back cover. Default to left-aligned section titles, monthly cover dates and 1.5 line spacing.
+- Ship a Chinese DOCX renderer and PDF navigation checks. Measure actual pagination, cache a live linked TOC before delivery, and reject stale or misdirected entries. Include a read-only structure check for existing Word files. Supersedes 0.5.0’s empty-TOC workaround.
+- Add synthetic regression cases for changes in heading order, repeated names, nested headings, multi-page TOCs and link failures.
+
 ## 0.5.0 — 2026-07-08
 
 Bid-response (应标) support, distilled from a real tender-response run.

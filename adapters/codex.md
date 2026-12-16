@@ -47,13 +47,13 @@ This lets the user type `/compile` and `/archive` (per Codex prompt conventions)
 The compliance scanner needs `pyyaml` (+ format libraries). Preferred order — never start with `--break-system-packages`:
 
 ```bash
-pip3 install --user pyyaml python-docx python-pptx openpyxl
+pip3 install --user pyyaml python-docx python-pptx openpyxl pypdf
 # externally-managed Python? use a venv instead:
 python3 -m venv ~/.formal-doc-compiler-skill/venv
-~/.formal-doc-compiler-skill/venv/bin/pip install pyyaml python-docx python-pptx openpyxl
+~/.formal-doc-compiler-skill/venv/bin/pip install pyyaml python-docx python-pptx openpyxl pypdf
 ```
 
-For drafting .docx documents, you'll also want Node.js with the docx library — install on demand, not at bundle install time:
+For the [new Chinese DOCX example](../skills/cn-formal-style/references/full-script-example.md) also install LibreOffice and the selected Chinese fonts. For existing docx-js renderers only, use Node.js with the docx library on demand:
 
 ```bash
 # (only when first .docx generation is needed, in the project dir)

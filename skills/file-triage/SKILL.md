@@ -1,6 +1,6 @@
 ---
 name: file-triage
-description: "Sort a folder of mixed source materials into a four-tier (L1 / L2 / L3 / L4) reading plan before drafting any document. Use whenever the input is more than a handful of files and reading them all would waste context. Tier definitions: L1 = primary basis the deliverable must cite, L2 = key requirements / scope, L3 = supplementary planning / drafts, L4 = peripheral notes / nice-to-have. Output is a small Markdown table the parent workflow uses to decide what to read fully, selectively, scan, or skip. Pairs with formal-doc-compiler-skill but works standalone."
+description: "Sort a folder of mixed source materials into a four-tier (L1 / L2 / L3 / L4) reading plan before drafting any document. Use whenever the input is more than a handful of files and reading them all would waste context. Tier definitions: L1 = primary evidence, L2 = key requirements / scope, L3 = supplementary planning / drafts, L4 = peripheral notes / nice-to-have. Output is a small Markdown table the parent workflow uses to decide what to read fully, selectively, scan, or skip. Pairs with formal-doc-compiler-skill but works standalone."
 ---
 
 # Triage a folder of source materials
@@ -15,14 +15,14 @@ This produces a 4-tier reading plan in one pass. The parent workflow then parses
 
 | Tier | Meaning | Reading strategy |
 |------|---------|------------------|
-| **L1** | Primary technical / policy basis. The deliverable must cite this verbatim. Usually 1–3 files. | Full read. Use the parsing toolkit. Capture every section and table. |
+| **L1** | Primary technical / policy basis. Trace claims internally; quote or cite in the final document only when required. Usually 1–3 files. | Full read. Use the parsing toolkit. Capture every section and table. |
 | **L2** | Key requirements & scope. Client's stated needs, decisions, constraints. Usually 2–5 files. | Full read. Distill into a list of facts, quotes, constraints. |
 | **L3** | Supplementary planning, the user's own drafts, third-party reference plans. Usually 2–5 files. | Selective read — table of contents + chapters that touch L1/L2 themes. |
 | **L4** | Peripheral notes, internal chat logs, irrelevant attachments, decorations. | Scan first 200 lines or skip entirely. |
 
 ## Triage signals
 
-Use the user's own labels first. If the user said "this is the main technical basis" or "this is the client's requirement document", that file is L1 or L2 directly. Do not second-guess.
+A layout-only reference is not evidence: inspect styles and sections separately, not its client facts. Treat a specified draft as the revision baseline, not as authority over later corrections. Use the user's own labels first. If the user said "this is the main technical basis" or "this is the client's requirement document", that file is L1 or L2 directly. Do not second-guess.
 
 When the user gave no labels, infer from:
 

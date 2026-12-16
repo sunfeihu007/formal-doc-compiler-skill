@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Marketplace for the formal-doc-compiler-skill bundle. Add this repo as a marketplace, then install the plugin from it.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "plugins": [
     {
       "name": "formal-doc-compiler-skill",
       "source": "./",
-      "description": "Turn a folder of mixed source materials into a polished formal document — tender requirements, proposals, white papers, research briefs, project summaries."
+      "description": "Compile and revise grounded proposals, statements of work, manuals and bids, with versioned covers and verified Word/PDF navigation."
     }
   ]
 }

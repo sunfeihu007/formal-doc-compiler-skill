@@ -15,9 +15,9 @@ emit_rules_block() {
 
 $MARKER_START
 
-When the user asks to compile a formal document from source materials —
+When the user asks to compile or revise a formal document from source materials —
 tender / RFP / 招标要求 / 方案 / 报告 / 白皮书 / proposal / white paper /
-research brief / project summary — follow the 9-step workflow in:
+research brief / project summary / SOW / 产品手册 / 续改 / 自动目录 — follow the 9-step workflow in:
 
   $target/skills/formal-doc-compiler-skill/SKILL.md
 
@@ -27,6 +27,7 @@ Sub-procedures (read on demand):
 - Chinese typography:    $target/skills/cn-formal-style/SKILL.md
 - Archive deliverable:   $target/commands/archive.md
 
+New Word documents: $target/skills/cn-formal-style/references/full-script-example.md
 Scanner: $target/scripts/scan.py
 Wordlist template: $target/templates/wordlist-starter.yaml
 
@@ -56,8 +57,8 @@ place_bundle() {
 # Order: already importable → pip --user → dedicated venv → manual note.
 # Never uses --break-system-packages.
 install_python_deps() {
-    local deps=(pyyaml python-docx python-pptx openpyxl)
-    if python3 -c "import yaml, docx, pptx, openpyxl" >/dev/null 2>&1; then
+    local deps=(pyyaml python-docx python-pptx openpyxl pypdf)
+    if python3 -c "import yaml, docx, pptx, openpyxl, pypdf" >/dev/null 2>&1; then
         echo "Python dependencies already available."
         return 0
     fi
